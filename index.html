@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>빙/고/게/임</title>
+    <style>
+        h2{text-align: center;
+        margin-top: 50px;
+        }
+        #bingoBox{
+            display: grid;
+            grid-template-columns: repeat(6,80px);
+            gap: 6px;
+            margin: 30px auto;
+            width: max-content;
+        }
+        #bingoBox button{
+            width: 80px; height: 80px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .checked{background-color: #fbfd6a;}
+        .bingo-line{background-color: #317c0e !important;}
+        #resultBox{
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 50px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h2>빙고 만들기🎱</h2>
+    <div id="bingoBox"></div>
+    <div id="resultBox"></div>
+    <!-- 빙고 만들기 script 큰 순서
+        1. 빙고박스만들기
+            1-1 빙고 영역에 필요한만큼의 상자 만들기
+            1-2 나누기를 이용해서 베열을 추가하여 줄내리기
+        2. 만든 상자에 숫자 랜덤 부여
+            >>마지막 숫자부터 역순으로 for문을 활용하여 셋팅될 수 있도록 함
+        3. 빙고가 맞는지확인
+            3-1 가로 세로 대각선 영역에서 한줄로 전부 체크되어있는지확인
+            3-2 체크되어있다면 아래 결과창에 빙고 갯수 추가로 하여 카운트
+            3-3 5줄의 빙고가 완성되면 빙고완성이라는 글자표시
+    -->
+    <script>
+        //빙고 박스 만들기
+        let bingoArea = document.getElementById("bingoBox");
+        let resultArea = document.getElementById("resultBox");
+        let buttons = [];
+
+        pageloading();
+
+        function pageloading(){
+            let writNum = Array.from({length:36} , (_,i) => i + 1);
+            shuffle(writNum);
+
+            for(let i =0; i<36; i++){
+                let btnBox = document.createElement("button")
+                btnBox.textContent = writNum[i];
+                bingoArea.appendChild(btnBox);
+
+                let garo = Math.floor(i/6);
+                if(!buttons[garo]) buttons[garo]=[];
+                buttons[garo].push(btnBox);
+
+                //선택영역보여지기
+                btnBox.addEventListener("click", () =>{
+                    btnBox.classList.toggle("checked");
+                    checkBingo();
+                });
+            }
+        }
+
+        //숫자 랜덤 출력
+        function shuffle(arr){
+            for(let a = arr.length - 1; a > 0; a--){
+                let b = Math.floor(Math.random() * (a + 1));
+                [arr[a], arr[b]] = [arr[b], arr[a]];
+            }
+        }
+
+        //빙고 줄 검사
+        function checkBingo(){
+            let bingoCount = 0;
+            buttons.flat().forEach(item => item.classList.remove('bingo-line'));
+            //가로
+            for(let row = 0; row<6; row++){
+                if(buttons[row].every(btn => btn.classList.contains("checked"))){
+                    bingoCount++;
+                    buttons[row].forEach(btn => btn.classList.add("bingo-line"));
+                }
+            }
+            //세로
+            for(let col = 0; col<6; col++){
+                let sero = [];
+                for(let r=0; r<6; r++){
+                    sero.push(buttons[r][col]);
+                }
+                if(sero.every(btn => btn.classList.contains("checked"))){
+                    bingoCount++;
+                    sero.forEach(btn => btn.classList.add("bingo-line"));
+                }
+            }
+            //대각선
+            let az=[], za=[];
+            for(let i=0; i<6; i++){
+                az.push(buttons[i][i]);
+                za.push(buttons[i][5-i]);
+            }
+            if(az.every(btn => btn.classList.contains("checked"))){
+                bingoCount++;
+                az.forEach(btn=> btn.classList.add("bingo-line"));
+            }
+            if(za.every(btn => btn.classList.contains("checked"))){
+                bingoCount++;
+                za.forEach(btn=> btn.classList.add("bingo-line"));
+            }
+
+            resultArea.textContent =`현재 빙고를 맞춘 줄의 수는?? 뚜둥!! ${bingoCount}줄 입니다!✨`
+            if(bingoCount>=6){
+                resultArea.textContent="빙고6줄 완성@"
+            }
+        }
+    </script>
+</body>
+</html>
